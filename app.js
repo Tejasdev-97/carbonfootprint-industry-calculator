@@ -1,7 +1,5 @@
-// ============================================================
-//  EcoMetrics PRO — Full Application Logic
-//  Light Professional Theme version
-// ============================================================
+
+//  EcoMetrics PRO
 
 // ── i18n Translations ────────────────────────────────────────
 const LANG = {
