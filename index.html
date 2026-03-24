@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="EcoMetrics PRO — Real-time Indian enterprise carbon footprint tracker with GHG Protocol compliance, live analytics and eco-reward system.">
+    <title>EcoMetrics PRO | Indian Carbon Footprint Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-container" id="report-content">
+
+    <!-- ── HEADER ─────────────────────────────────── -->
+    <header class="header">
+        <div class="logo">
+            <i class="ph-fill ph-leaf title-icon"></i>
+            <div class="logo-text">
+                <h1>EcoMetrics <span class="badge" data-i18n="app.badge">INDIA STD</span></h1>
+                <p class="subtitle" data-i18n="app.subtitle">Real-Time Enterprise Carbon Footprint Tracker</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <!-- Language -->
+            <div class="lang-selector">
+                <i class="ph ph-translate"></i>
+                <select id="langSelect" title="Select Language">
+                    <option value="en">🌐 English</option>
+                    <option value="hi">🇮🇳 हिंदी</option>
+                    <option value="ta">🇮🇳 தமிழ்</option>
+                    <option value="bn">🇮🇳 বাংলা</option>
+                </select>
+            </div>
+            <!-- Download -->
+            <div class="download-wrapper">
+                <button id="downloadBtn" class="btn-primary">
+                    <i class="ph ph-download-simple"></i>
+                    <span data-i18n="btn.download">Download Report</span>
+                    <i class="ph ph-caret-down"></i>
+                </button>
+                <div class="download-menu" id="downloadMenu">
+                    <button id="downloadPdfBtn" class="download-option">
+                        <i class="ph ph-file-pdf"></i>
+                        <span data-i18n="btn.pdf">PDF Report</span>
+                    </button>
+                    <button id="downloadExcelBtn" class="download-option">
+                        <i class="ph ph-table"></i>
+                        <span data-i18n="btn.excel">Excel / CSV Data</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- ── MAIN GRID ──────────────────────────────────────────── -->
+    <main class="dashboard-grid">
+
+        <!-- LEFT: Inputs -->
+        <section class="panel input-section">
+            <div class="panel-header">
+                <h2><i class="ph ph-sliders-horizontal"></i> <span data-i18n="panel.input.title">Enterprise Inputs</span></h2>
+                <p class="section-desc" data-i18n="panel.input.desc">Set your monthly consumption to see live analytics.</p>
+            </div>
+
+            <div class="dropdown-grid">
+                <div class="input-col span-2">
+                    <label for="industryType"><i class="ph ph-factory"></i> <span data-i18n="input.industry">Industry Sector</span></label>
+                    <select id="industryType" class="modern-select">
+                        <option value="manufacturing">Manufacturing (Heavy)</option>
+                        <option value="tech">IT &amp; Data Centers</option>
+                        <option value="logistics">Transport &amp; Logistics</option>
+                        <option value="healthcare">Healthcare &amp; Pharma</option>
+                        <option value="agriculture">Agriculture &amp; Textile</option>
+                    </select>
+                </div>
+                <div class="input-col">
+                    <label for="region"><i class="ph ph-map-pin"></i> <span data-i18n="input.region">Indian Zone</span></label>
+                    <select id="region" class="modern-select">
+                        <option value="metro">Tier 1 Metros</option>
+                        <option value="north">North India</option>
+                        <option value="south">South India</option>
+                        <option value="west">Western Hubs</option>
+                        <option value="east">Eastern / NE India</option>
+                    </select>
+                </div>
+                <div class="input-col">
+                    <label for="energyGrid"><i class="ph ph-power"></i> <span data-i18n="input.power">Power Source</span></label>
+                    <select id="energyGrid" class="modern-select">
+                        <option value="mixed">Mixed State Grid</option>
+                        <option value="coal">Thermal (Coal/Diesel)</option>
+                        <option value="solar">Solar / Wind</option>
+                        <option value="hydro">Hydroelectric</option>
+                    </select>
+                </div>
+            </div>
+            <hr class="divider">
+
+            <div class="input-group">
+                <label><span><i class="ph ph-lightning"></i> <span data-i18n="input.electricity">Monthly Electricity</span></span><span class="unit-text">kWh</span></label>
+                <div class="control-row">
+                    <input type="range" id="energySlider" min="0" max="500000" step="1000" value="150000">
+                    <input type="number" id="energyNum" class="modern-number" min="0" value="150000">
+                </div>
+            </div>
+            <div class="input-group">
+                <label><span><i class="ph ph-fire"></i> <span data-i18n="input.gas">Natural Gas</span></span><span class="unit-text">MMBtu</span></label>
+                <div class="control-row">
+                    <input type="range" id="gasSlider" min="0" max="100000" step="500" value="5000">
+                    <input type="number" id="gasNum" class="modern-number" min="0" value="5000">
+                </div>
+            </div>
+            <div class="input-group">
+                <label><span><i class="ph ph-gas-pump"></i> <span data-i18n="input.petrol">Industrial Petrol</span></span><span class="unit-text">Litres</span></label>
+                <div class="control-row">
+                    <input type="range" id="petrolSlider" min="0" max="50000" step="500" value="2000">
+                    <input type="number" id="petrolNum" class="modern-number" min="0" value="2000">
+                </div>
+            </div>
+            <div class="input-group">
+                <label><span><i class="ph ph-drop"></i> <span data-i18n="input.diesel">Diesel Fuel</span></span><span class="unit-text">Litres</span></label>
+                <div class="control-row">
+                    <input type="range" id="dieselSlider" min="0" max="100000" step="1000" value="8000">
+                    <input type="number" id="dieselNum" class="modern-number" min="0" value="8000">
+                </div>
+            </div>
+            <div class="input-group">
+                <label><span><i class="ph ph-train"></i> <span data-i18n="input.coal">Solid Coal</span></span><span class="unit-text">Tonnes</span></label>
+                <div class="control-row">
+                    <input type="range" id="coalSlider" min="0" max="50000" step="500" value="1000">
+                    <input type="number" id="coalNum" class="modern-number" min="0" value="1000">
+                </div>
+            </div>
+            <div class="input-group">
+                <label><span><i class="ph ph-truck"></i> <span data-i18n="input.fleet">Fleet Mileage</span></span><span class="unit-text">km</span></label>
+                <div class="control-row">
+                    <input type="range" id="fleetSlider" min="0" max="100000" step="500" value="15000">
+                    <input type="number" id="fleetNum" class="modern-number" min="0" value="15000">
+                </div>
+            </div>
+            <div class="input-group">
+                <label><span><i class="ph ph-trash"></i> <span data-i18n="input.waste">Solid Waste</span></span><span class="unit-text">Tonnes</span></label>
+                <div class="control-row">
+                    <input type="range" id="wasteSlider" min="0" max="1000" step="5" value="50">
+                    <input type="number" id="wasteNum" class="modern-number" min="0" value="50">
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT: Analytics -->
+        <div class="analytics-column">
+
+            <!-- Wallet -->
+            <div class="wallet-bar">
+                <div class="wallet-info">
+                    <i class="ph-fill ph-coins wallet-icon"></i>
+                    <div class="wallet-text">
+                        <h3 data-i18n="wallet.title">Eco-Credits Earned</h3>
+                        <div class="wallet-balance"><span id="ecoCreditsVal">0</span> <span class="crypto-ticker">ECO</span></div>
+                    </div>
+                </div>
+                <div class="wallet-right">
+                    <p class="wallet-hint" data-i18n="wallet.hint">Stay under 8,000 tCO₂e to earn credits.</p>
+                    <button id="redeemBtn" class="btn-secondary"><i class="ph-fill ph-gift"></i> <span data-i18n="wallet.btn">Redeem Rewards</span></button>
+                </div>
+            </div>
+
+            <!-- KPIs -->
+            <div class="kpi-grid">
+                <div class="kpi-card main-kpi">
+                    <div class="kpi-title" data-i18n="kpi.carbon">Gross Carbon Output</div>
+                    <div class="kpi-value">
+                        <h1 id="totalCarbon">0.00</h1>
+                        <span>tCO₂e/mo</span>
+                    </div>
+                    <div id="statusBadge">Calculating...</div>
+                </div>
+                <div class="kpi-card outline-kpi">
+                    <div class="kpi-icon"><i class="ph ph-currency-inr"></i></div>
+                    <div class="kpi-title" data-i18n="kpi.liability">Est. Carbon Liability</div>
+                    <h2 id="taxLiability">₹0</h2>
+                    <p class="tiny-text" data-i18n="kpi.liability.sub">Annualized market avg</p>
+                </div>
+                <div class="kpi-card outline-kpi">
+                    <div class="kpi-icon"><i class="ph ph-tree"></i></div>
+                    <div class="kpi-title" data-i18n="kpi.trees">Trees to Neutralize</div>
+                    <h2 id="treesNeeded">0</h2>
+                    <p class="tiny-text" data-i18n="kpi.trees.sub">Annual ecological offset</p>
+                </div>
+            </div>
+
+            <!-- Charts Row 1 -->
+            <div class="charts-row">
+                <section class="panel chart-panel">
+                    <h2><i class="ph ph-chart-pie-slice"></i> <span data-i18n="chart.breakdown">Emission Source Breakdown</span></h2>
+                    <div class="chart-container"><canvas id="emissionsChart"></canvas></div>
+                    <details class="explain-box">
+                        <summary><i class="ph ph-info"></i> <span data-i18n="explain.breakdown.title">What does this show?</span></summary>
+                        <p data-i18n="explain.breakdown">Each slice shows what % of your total carbon comes from that source. The biggest slice = your biggest opportunity to cut costs.</p>
+                    </details>
+                </section>
+                <section class="panel chart-panel">
+                    <h2><i class="ph ph-chart-bar"></i> <span data-i18n="chart.scope">Scope 1, 2 &amp; 3 Analysis</span></h2>
+                    <div class="chart-container"><canvas id="scopeBarChart"></canvas></div>
+                    <details class="explain-box">
+                        <summary><i class="ph ph-info"></i> <span data-i18n="explain.scope.title">What are Scopes?</span></summary>
+                        <p data-i18n="explain.scope"><b>Scope 1</b> = Fuels you burn directly. <b>Scope 2</b> = Grid electricity bought. <b>Scope 3</b> = Indirect emissions (fleet, waste). Required under GHG Protocol.</p>
+                    </details>
+                </section>
+            </div>
+
+            <!-- ── GAUGE CLUSTER (Sports-Car Dashboard) ──────────────── -->
+            <div class="gauge-cluster" id="gaugeCluster">
+                <div class="gauge-item">
+                    <p class="gauge-title">Eco Score</p>
+                    <canvas id="ecoGauge" class="gauge-canvas side"></canvas>
+                    <p class="gauge-val-label" id="ecoGaugeLabel">—</p>
+                </div>
+                <div class="gauge-item featured">
+                    <p class="gauge-title">Carbon Output</p>
+                    <canvas id="carbonGauge" class="gauge-canvas main"></canvas>
+                    <p class="gauge-val-label" id="carbonGaugeLabel">—</p>
+                </div>
+                <div class="gauge-item">
+                    <p class="gauge-title">Safe Limit Used</p>
+                    <canvas id="intensityGauge" class="gauge-canvas side"></canvas>
+                    <p class="gauge-val-label" id="intensityGaugeLabel">—</p>
+                </div>
+            </div>
+
+            <!-- Charts Row 2 -->
+            <div class="charts-row">
+                <section class="panel chart-panel">
+                    <h2><i class="ph ph-radar"></i> <span data-i18n="chart.benchmark">vs. Industry Benchmark</span></h2>
+                    <div class="chart-container"><canvas id="benchmarkChart"></canvas></div>
+                    <details class="explain-box">
+                        <summary><i class="ph ph-info"></i> <span data-i18n="explain.benchmark.title">How to read this?</span></summary>
+                        <p data-i18n="explain.benchmark">The <b style="color:#1B7F4A">green shape</b> is your mix. The <b style="color:#B45309">amber dashed</b> is industry average. Extending beyond amber = exceeding peers.</p>
+                    </details>
+                </section>
+                <section class="panel chart-panel">
+                    <h2><i class="ph ph-trend-down"></i> <span data-i18n="chart.projection">5-Year Pathway Tracker</span></h2>
+                    <div class="chart-container"><canvas id="projectionChart"></canvas></div>
+                    <details class="explain-box">
+                        <summary><i class="ph ph-info"></i> <span data-i18n="explain.projection.title">What is this projecting?</span></summary>
+                        <p data-i18n="explain.projection">The <b style="color:#C0392B">red line</b> = Business-As-Usual (+5%/yr). The <b style="color:#1B7F4A">green dashed</b> = your Net-Zero path if you act on recommendations.</p>
+                    </details>
+                </section>
+            </div>
+
+            <!-- Insights -->
+            <section class="panel tips-panel">
+                <h2><i class="ph-fill ph-sparkle"></i> <span data-i18n="tips.title">Actionable Insights &amp; Recommendations</span></h2>
+                <ul id="recommendationsList" class="tips-list"></ul>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<!-- Rewards Modal -->
+<div id="rewardsModal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div>
+                <h2><i class="ph-fill ph-gift"></i> Redeem Eco-Credits</h2>
+                <p class="modal-subtitle">Balance: <strong id="modalBalance">0</strong> ECO &nbsp;|&nbsp; Click any unlocked reward to redeem</p>
+            </div>
+            <button id="closeModal" class="modal-close"><i class="ph ph-x"></i></button>
+        </div>
+        <div id="rewardsGrid" class="rewards-grid"></div>
+        <p class="modal-note">* Partnered with certified Indian Green Economy programs. Credits are deducted only on confirmation.</p>
+    </div>
+</div>
+
+<div id="pdf-data" style="display:none;"></div>
+<script src="app.js"></script>
+</body>
+</html>
